@@ -14,6 +14,18 @@
     "type": "git",
     "url": "https://github.com/gravitek-io/slidev-theme-gravitek.git"
   },
+  "files": [
+    "components",
+    "diagrams",
+    "layouts",
+    "public",
+    "setup",
+    "styles",
+    "types",
+    "global-top.vue",
+    "uno.config.ts",
+    "example.md"
+  ],
   "publishConfig": {
     "access": "public"
   },
