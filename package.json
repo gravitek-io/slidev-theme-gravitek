@@ -1,6 +1,6 @@
 {
   "name": "@gravitek/slidev-theme-gravitek",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gravitek theme for Slidev presentations",
   "author": "Gravitek <hello@gravitek.io>",
   "license": "MIT",
@@ -17,6 +17,9 @@
   "files": [
     "components",
     "diagrams",
+    "lib/engine",
+    "lib/diagrams",
+    "engine",
     "layouts",
     "public",
     "setup",
@@ -36,13 +39,22 @@
     "build": "slidev build example.md",
     "dev": "slidev example.md --open",
     "export": "slidev export example.md",
-    "screenshot": "slidev export example.md --format png"
+    "screenshot": "slidev export example.md --format png",
+    "build:engine": "rm -rf lib && tsc -p tsconfig.engine.json",
+    "export:static": "pnpm build:engine && node scripts/export-static.mjs",
+    "demo": "pnpm build:engine && vite --open /examples/engine.html",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.engine.json --noEmit",
+    "prepack": "pnpm build:engine"
   },
   "dependencies": {
     "@slidev/types": "^53.1.0"
   },
   "devDependencies": {
-    "@slidev/cli": "^53.1.0"
+    "@slidev/cli": "^53.1.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   },
   "//": "Learn more: https://sli.dev/guide/write-theme.html",
   "slidev": {

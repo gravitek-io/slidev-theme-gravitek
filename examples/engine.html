@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  Minimal page rendering the example diagram with the engine module alone:
+  no Slidev, no Vue. Run `pnpm demo` (it builds lib/ first).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gravitek flow engine: standalone demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      body { margin: 0; padding: 3rem 2rem; font-family: Geist, system-ui, sans-serif; background: #fff; color: #0e1418; }
+      main { max-width: 1100px; margin-inline: auto; }
+      h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+      nav { display: flex; gap: 0.5rem; margin-top: 1.5rem; justify-content: center; }
+      button { font: inherit; padding: 0.4rem 0.9rem; border-radius: 10px; border: 1px solid #d3dce1; background: #f3f6f7; cursor: pointer; }
+      button[aria-pressed="true"] { border-color: #45ba6b; background: #daf1da; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Who reaches the enterprise brain</h1>
+      <div id="diagram"></div>
+      <nav aria-label="Scenarios"></nav>
+    </main>
+    <script type="module">
+      import { mountFlow } from "../lib/engine/index.js";
+      import { enterpriseBrain } from "../lib/diagrams/enterprise-brain.js";
+
+      const nav = document.querySelector("nav");
+      const buttons = [];
+      const flow = mountFlow(document.getElementById("diagram"), enterpriseBrain, {
+        interval: 5000,
+        onScenarioChange: (i) => buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))),
+      });
+
+      const auto = document.createElement("button");
+      auto.textContent = "Autoplay";
+      auto.addEventListener("click", () => flow.setStep(undefined));
+      nav.append(auto);
+      enterpriseBrain.scenarios.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.textContent = String(i + 1);
+        b.title = s.title;
+        b.setAttribute("aria-pressed", String(i === 0));
+        b.addEventListener("click", () => flow.setStep(i));
+        buttons.push(b);
+        nav.append(b);
+      });
+    </script>
+  </body>
+</html>

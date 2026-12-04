@@ -68,7 +68,7 @@ This theme provides the following components:
 
 ### FlowDiagram
 
-Describe the diagram as data (see `types/flow-diagram.ts`), placing zones and nodes by hand on a 1600 x 800 canvas, then step through the scenarios with clicks:
+Describe the diagram as data (see `engine/types.ts`), placing zones and nodes by hand on a 1600 x 800 canvas, then step through the scenarios with clicks:
 
 ```md
 ---
@@ -84,9 +84,36 @@ import { enterpriseBrain } from './diagrams/enterprise-brain'
 
 Without `step`, the scenarios play automatically (`interval`, default 6000 ms). Flow types and their colours: `pro` (green, human and pro data), `agent` (purple, agents and AI), `ingest` (cyan, ingestion jobs), `attention` (amber, personal or out-of-scope flows), `blocked` (coral, forbidden flows, drawn dashed with a cross). `diagrams/enterprise-brain.ts` is a complete example.
 
+## Flow diagram engine
+
+`FlowDiagram` is a thin wrapper around a framework-free engine (`engine/`), published compiled in `lib/engine/` so other tools (render scripts, plain web pages) use the very same renderer as the slides:
+
+```js
+import { applyLayout, mountFlow, renderSvg, validateDiagram } from "@gravitek/slidev-theme-gravitek/lib/engine/index.js";
+
+// Animated, in a page: particles, autoplay or explicit steps
+const flow = mountFlow(document.getElementById("diagram"), data, { interval: 5000 });
+flow.setStep(2);
+
+// Static: a standalone SVG file for one scenario (Node or browser).
+// Particles become coloured edges with an arrow giving the direction.
+const svg = renderSvg(data, { scenario: 2 });
+
+// One manual layout per format (16:9 slide, 4:5 post, 1:1...)
+const square = applyLayout(source, { width: 1080, height: 1080, nodes: { brain: { x: 540, y: 540 } /* ... */ } });
+```
+
+- `validateDiagram(data)` lists broken references (unknown nodes or edges, duplicate ids, unknown flow types).
+- `applyLayout(source, layout)` takes positions, sizes, shorter labels and edge routing from a layout, and lists every unplaced element at once.
+- `mountFlow(el, data, { clock: "manual", random: seededRandom(1) })` moves only through `advance(seconds)`: a capture script steps exactly one video frame at a time and gets the same frames on every run.
+- Outside Slidev, the engine falls back to the token values of `styles/tokens.css` (a test keeps both in sync), and static SVG inlines them.
+
+`pnpm demo` opens `examples/engine.html`, the example diagram rendered by the engine alone; `pnpm export:static` writes one SVG per scenario to `dist/static/enterprise-brain/`.
+
 ## Contributing
 
 - Node.js 22.12 or later, `pnpm install`
+- `pnpm test` to run the engine unit tests, `pnpm typecheck` to type-check it
 - `npm run dev` to start theme preview of `example.md`
 - Edit the `example.md` and style to see the changes
 - `npm run export` to generate the preview PDF

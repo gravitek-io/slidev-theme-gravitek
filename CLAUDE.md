@@ -14,6 +14,13 @@ This is a custom Slidev theme for Gravitek presentations. Slidev is a Markdown-b
 - `npm run export` - Export example presentation to PDF
 - `npm run screenshot` - Export example presentation to PNG format
 
+### Engine
+- `pnpm test` - Engine unit tests (Vitest, `test/engine/`)
+- `pnpm typecheck` - Type-check the engine
+- `pnpm build:engine` - Compile `engine/` and `diagrams/` to `lib/` (ESM + declarations); runs on `prepack`
+- `pnpm demo` - Standalone page `examples/engine.html` rendering the example with the engine alone
+- `pnpm export:static` - One static SVG per scenario of the example, in `dist/static/`
+
 ### Note on Package Manager
 This project uses `pnpm` (indicated by `pnpm-lock.yaml`), though npm commands work due to compatibility.
 
@@ -31,9 +38,19 @@ This project uses `pnpm` (indicated by `pnpm-lock.yaml`), though npm commands wo
 **Components** (`/components/*.vue`)
 - Reusable Vue components for slide content
 - `InsightBox`: Highlighted information blocks with types (info, tip, warning, danger), coloured with the tokens
-- `FlowDiagram`: Data-driven animated architecture diagram (zones, nodes, edges, scenarios, particles by flow type). Data model in `types/flow-diagram.ts`, example in `diagrams/enterprise-brain.ts`. Manual placement on a 1600 x 800 canvas; `step` (usually `$clicks`) selects the scenario, otherwise it autoplays
+- `FlowDiagram`: Data-driven animated architecture diagram (zones, nodes, edges, scenarios, particles by flow type). A thin wrapper around the engine (below): it only maps props and pauses while its slide is hidden. Example in `diagrams/enterprise-brain.ts`. Manual placement on a 1600 x 800 canvas; `step` (usually `$clicks`) selects the scenario, otherwise it autoplays
 - `GravitekLogo`: Logo with light/dark versions handled in CSS
 - Components are auto-imported and available in all slides
+
+**Engine** (`/engine/`, framework-free, no Vue or Slidev import)
+- `types.ts`: data model (`DiagramData`) and per-format layouts (`DiagramLayout`, `DiagramSource`). `types/flow-diagram.ts` re-exports it for existing decks
+- `geometry.ts`: pure geometry (node sizes, anchors, Bezier edges, focal outline)
+- `layout.ts`: `applyLayout` (one manual layout per format) and `validateDiagram` (reference checks)
+- `svg.ts`: `renderSvg`, the SVG markup as a string; `static` mode is a standalone file (inlined styles, arrows instead of particles), `live` mode is what `mountFlow` mounts. Text is escaped and numbers coerced: diagram data never injects markup
+- `live.ts`: `mountFlow`, the animation (particles, focal pulse, autoplay); `clock: "manual"` + `seededRandom` for frame-exact, reproducible video capture
+- `styles.ts`: one stylesheet template, CSS variables with fallbacks (live) or literal values (static)
+- `tokens.ts`: token values the engine needs outside the theme; `test/engine/tokens.test.ts` checks they match `styles/tokens.css`
+- Published compiled in `lib/` (gitignored). Consumers import `@gravitek/slidev-theme-gravitek/lib/engine/index.js`; the package has no `exports` map on purpose, so Slidev keeps resolving theme files freely
 
 **Styles** (`/styles/`)
 - `index.ts`: Style entry point, imports Slidev base styles + tokens + custom CSS
@@ -79,7 +96,7 @@ When modifying the theme:
 
 Publishing is manual (no CI release workflow):
 1. Bump `version` in `package.json` (semver) on `main`
-2. Run `npm pack --dry-run` and check the tarball contents. The `files` field in `package.json` is a whitelist: a new top-level folder or file the theme needs must be added there, and local folders (`.claude/`, `.github/`, `.vscode/`) must never be published
+2. Run `pnpm test`, then `npm pack --dry-run` (it compiles `lib/` through `prepack`) and check the tarball contents. The `files` field in `package.json` is a whitelist: a new top-level folder or file the theme needs must be added there, and local folders (`.claude/`, `.github/`, `.vscode/`) must never be published
 3. `npm login`, then `pnpm publish`
 4. Tag the release: `git tag vX.Y.Z` and push the tag
 

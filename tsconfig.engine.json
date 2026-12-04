@@ -1,0 +1,19 @@
+{
+  // Compiles the framework-free engine (and the example diagram) to lib/,
+  // as ES modules with type declarations, for Node and browser consumers.
+  // Slidev does not use this output: FlowDiagram.vue imports the TypeScript sources.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "declaration": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": "lib"
+  },
+  "include": ["engine/**/*.ts", "diagrams/**/*.ts"]
+}
