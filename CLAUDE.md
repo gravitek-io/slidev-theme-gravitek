@@ -63,7 +63,7 @@ Fonts: Geist and Geist Mono. Color schema: `both` (light on white, dark on hoodi
 
 1. **Theme Inheritance**: Inherits base Slidev layouts via `@slidev/client/styles/layouts-base.css`
 2. **Assets**: Logos in `public/` are imported with `?url` by `GravitekLogo`, so Vite bundles them with the deck. The favicon and the default cover image are still served via jsDelivr CDN.
-3. **Layout Detection**: `global-bottom.vue` uses `$slidev.nav.currentLayout` to conditionally render based on current slide layout
+3. **Layout Detection**: `global-top.vue` uses `$slidev.nav.currentLayout` to conditionally render based on current slide layout
 4. **Prop System**: Layouts can receive typed props from slide frontmatter for customization
 5. **Scoped Styling**: Uses UnoCSS utilities (`@apply`) for responsive, utility-first styling
 

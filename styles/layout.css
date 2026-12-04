@@ -70,6 +70,8 @@
     height: 3rem !important;
     border: 2px solid transparent;
     border-radius: var(--g-radius-md);
+    color: var(--g-ink);
+    opacity: 1;
     transition: all 0.3s var(--g-easing);
   }
 
