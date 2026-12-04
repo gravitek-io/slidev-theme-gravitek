@@ -45,11 +45,7 @@ const gridTemplateColumns = computed(() => `${props.imageWidth} 1fr`);
     </div>
 
     <!-- Gravitek logo with absolute positioning -->
-    <img
-      src="https://cdn.jsdelivr.net/gh/gravitek-io/slidev-theme-gravitek@main/public/gravitek-full.svg"
-      alt="Gravitek"
-      class="h-10 abs-tl mt-6 ms-13"
-    />
+    <GravitekLogo class="h-10 abs-tl mt-6 ms-13" />
     <!-- Gravitek github button with absolute positioning -->
     <div v-if="props.gitRepo" class="abs-br me-12 mb-8">
       <a

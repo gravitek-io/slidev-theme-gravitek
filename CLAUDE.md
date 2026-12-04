@@ -24,39 +24,46 @@ This project uses `pnpm` (indicated by `pnpm-lock.yaml`), though npm commands wo
 **Layouts** (`/layouts/*.vue`)
 - Vue components that define slide page structures
 - Available layouts: `cover`, `cover-and-image`, `intro`, `section`, `two-cols-top`
+- Layouts use `GravitekLogo`, which switches to the white logo on dark slides
 - Layouts can accept props from slide frontmatter (e.g., `gitRepo`, `image`, `imageWidth`)
 - Each layout is used by setting `layout: <name>` in slide frontmatter
 
 **Components** (`/components/*.vue`)
 - Reusable Vue components for slide content
-- `InsightBox`: Highlighted information blocks with types (info, tip, warning, danger)
+- `InsightBox`: Highlighted information blocks with types (info, tip, warning, danger), coloured with the tokens
+- `FlowDiagram`: Data-driven animated architecture diagram (zones, nodes, edges, scenarios, particles by flow type). Data model in `types/flow-diagram.ts`, example in `diagrams/enterprise-brain.ts`. Manual placement on a 1600 x 800 canvas; `step` (usually `$clicks`) selects the scenario, otherwise it autoplays
+- `GravitekLogo`: Logo with light/dark versions handled in CSS
 - Components are auto-imported and available in all slides
 
 **Styles** (`/styles/`)
-- `index.ts`: Style entry point, imports Slidev base styles + custom CSS
-- `layout.css`: Custom CSS using UnoCSS utilities, defines styling per layout
-- Uses CSS custom properties (e.g., `--slidev-theme-primary`) for theming
+- `index.ts`: Style entry point, imports Slidev base styles + tokens + custom CSS
+- `tokens.css`: Gravitek design tokens as `--g-*` CSS variables. Light on `:root`, dark on `html.dark` and per slide on `.g-dark` (`.g-light` forces light). Always style with these variables rather than hard-coded colours
+- `layout.css`: Custom CSS using UnoCSS utilities and the tokens, defines styling per layout
 
 **Global Components**
-- `global-bottom.vue`: Footer component rendered on all slides (except cover layouts)
+- `global-top.vue`: Footer component rendered on all slides (except cover layouts). It is a global-top layer because slide layouts paint their own background, which would hide a global-bottom layer
 - Shows Gravitek logo and presentation title
-- Uses `useSlideContext()` to access Slidev context and hide on specific layouts
+- Uses `useSlideContext()` to access Slidev context, hide on specific layouts and follow a slide's `g-dark` / `g-light` class
 
 **Configuration**
 - `uno.config.ts`: UnoCSS configuration defining Gravitek brand colors
 - `setup/shiki.ts`: Code syntax highlighting theme configuration (Vitesse light/dark)
 - `package.json`: Theme metadata and defaults (fonts, colors, transitions)
 
-### Brand Colors (UnoCSS)
-- `gravitek-primary`: #45BA6B (green)
-- `gravitek-secondary`: #666666 (gray)
-- `gravitek-accent`: #a259ff (purple)
+### Brand Colors
+Source of truth: the Gravitek design system. In UnoCSS:
+- `gravitek-primary`: #45BA6B (green, fills only)
+- `gravitek-secondary`: #35454F (hoodie slate)
+- `gravitek-accent`: #A259FF (purple, fills only)
+- `gravitek-primary-text`, `gravitek-accent-text`, `gravitek-muted`: text colours that follow light/dark mode
+
+Fonts: Geist and Geist Mono. Color schema: `both` (light on white, dark on hoodie slate).
 
 ### Key Technical Points
 
 1. **Theme Inheritance**: Inherits base Slidev layouts via `@slidev/client/styles/layouts-base.css`
-2. **CDN Assets**: Theme logos are served via jsDelivr CDN (`https://cdn.jsdelivr.net/gh/gravitek-io/slidev-theme-gravitek@main/public/`) to avoid requiring users to manually copy assets. This works because the repository is public.
-3. **Layout Detection**: `global-bottom.vue` uses `$slidev.nav.currentLayout` to conditionally render based on current slide layout
+2. **Assets**: Logos in `public/` are imported with `?url` by `GravitekLogo`, so Vite bundles them with the deck. The favicon and the default cover image are still served via jsDelivr CDN.
+3. **Layout Detection**: `global-top.vue` uses `$slidev.nav.currentLayout` to conditionally render based on current slide layout
 4. **Prop System**: Layouts can receive typed props from slide frontmatter for customization
 5. **Scoped Styling**: Uses UnoCSS utilities (`@apply`) for responsive, utility-first styling
 
@@ -72,5 +79,5 @@ When modifying the theme:
 
 - All source code must be in English
 - Theme is published as `@gravitek/slidev-theme-gravitek` on npm
-- Node.js >=18.0.0 required
+- Node.js >=22.12.0 required (Slidev 53)
 - Users install via frontmatter: `theme: @gravitek/slidev-theme-gravitek`

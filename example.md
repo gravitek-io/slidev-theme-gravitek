@@ -215,6 +215,49 @@ layoutClass: gap-8
 - **16:30** Closing & Perspectives
 
 ---
+layout: section
+---
+
+# Design system
+
+Gravitek colours, Geist, and animated diagrams
+
+---
+
+# Insight boxes
+
+Highlight a key message. The colours follow the slide, light or dark.
+
+<InsightBox type="tip">A <strong>tip</strong> uses the brand green.</InsightBox>
+<InsightBox type="info">An <strong>info</strong> box uses cyan, for neutral context.</InsightBox>
+<InsightBox type="warning">A <strong>warning</strong> uses amber.</InsightBox>
+<InsightBox type="danger">A <strong>danger</strong> box uses coral, for what must not happen.</InsightBox>
+
+---
+clicks: 3
+---
+
+<script setup>
+import { enterpriseBrain } from './diagrams/enterprise-brain'
+</script>
+
+# Who reaches the enterprise brain
+
+<FlowDiagram :data="enterpriseBrain" :step="$clicks" />
+
+---
+class: g-dark
+---
+
+<script setup>
+import { enterpriseBrain } from './diagrams/enterprise-brain'
+</script>
+
+# The same diagram on a dark slide
+
+<FlowDiagram :data="enterpriseBrain" :interval="5000" />
+
+---
 layout: center
 class: "text-center"
 ---
