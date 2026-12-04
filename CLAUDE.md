@@ -75,6 +75,14 @@ When modifying the theme:
 3. Update `example.md` to showcase new features
 4. Test export functionality before releasing
 
+## Releasing
+
+Publishing is manual (no CI release workflow):
+1. Bump `version` in `package.json` (semver) on `main`
+2. Run `npm pack --dry-run` and check the tarball contents. The `files` field in `package.json` is a whitelist: a new top-level folder or file the theme needs must be added there, and local folders (`.claude/`, `.github/`, `.vscode/`) must never be published
+3. `npm login`, then `pnpm publish`
+4. Tag the release: `git tag vX.Y.Z` and push the tag
+
 ## Important Notes
 
 - All source code must be in English
