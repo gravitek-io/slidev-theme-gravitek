@@ -1,4 +1,4 @@
-import type { DiagramData, DiagramEdge, DiagramNode } from "../types/flow-diagram";
+import type { DiagramData, DiagramEdge, DiagramNode } from "../engine/types.js";
 
 /**
  * Example diagram: who reaches the enterprise brain.
