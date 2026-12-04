@@ -1,7 +1,44 @@
-:root {
-  /* default theme color */
-  /* can be overrided by uses `themeConfig` option */
-  --slidev-theme-primary: #45ba6b;
+/* Typography shared by every layout */
+.slidev-layout {
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+  }
+
+  a {
+    color: var(--g-green-text);
+    text-decoration-color: color-mix(in srgb, var(--g-green-text) 40%, transparent);
+  }
+
+  strong {
+    color: var(--g-ink);
+  }
+
+  blockquote {
+    border-left-color: var(--g-green);
+    background: var(--g-surface);
+    color: var(--g-ink);
+  }
+
+  :not(pre) > code {
+    background: var(--g-surface-raised);
+    color: var(--g-ink);
+    border-radius: var(--g-radius-sm);
+    padding: 0.1em 0.35em;
+  }
+
+  table th,
+  table td {
+    border-color: var(--g-border);
+  }
+
+  kbd {
+    background: var(--g-surface);
+    border: 1px solid var(--g-border-strong);
+    border-radius: var(--g-radius-sm);
+  }
 }
 
 .slidev-layout.cover,
@@ -10,11 +47,15 @@
   @apply h-full grid;
 
   h1 {
-    @apply text-6xl leading-20 font-normal;
+    @apply text-6xl leading-20;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 
   h1 + p {
-    @apply -mt-2 mb-4 text-2xl text-gravitek-primary font-light;
+    @apply -mt-2 mb-4 text-2xl;
+    font-weight: 400;
+    color: var(--g-green-text);
   }
 
   p + h2,
@@ -24,23 +65,25 @@
   }
 
   .slidev-icon-btn {
-    font-size: 1.5rem !important; /* Larger icon size */
+    font-size: 1.5rem !important;
     width: 3rem !important;
     height: 3rem !important;
     border: 2px solid transparent;
-    transition: all 0.3s ease;
+    border-radius: var(--g-radius-md);
+    transition: all 0.3s var(--g-easing);
   }
 
   .slidev-icon-btn:hover {
-    color: #45ba6b; /* Gravitek accent green on hover */
-    background-color: rgba(69, 186, 107, 0.1); /* Light green background */
-    border-color: #45ba6b;
+    color: var(--g-green-text);
+    background-color: var(--g-green-bg);
+    border-color: var(--g-green);
     transform: scale(1.1);
   }
 }
 
 .slidev-layout.default,
 .slidev-layout.two-columns,
+.slidev-layout.two-cols,
 .slidev-layout.two-cols-top {
   p,
   ul,
@@ -61,15 +104,18 @@
   }
 
   th {
-    @apply px-2 py-2 text-gravitek-accent font-semibold;
+    @apply px-2 py-2 font-semibold;
+    color: var(--g-purple-text);
   }
 
   h1 {
     @apply mb-4;
+    font-weight: 600;
   }
 
   h2 {
-    @apply text-lg mt-4 font-semibold text-gravitek-primary;
+    @apply text-lg mt-4 font-semibold;
+    color: var(--g-green-text);
   }
 
   h2 + h3 {
@@ -77,20 +123,26 @@
   }
 
   h3 {
-    @apply text-sm mt-4 font-semibold text-gravitek-accent;
+    @apply text-sm mt-4 font-semibold;
+    color: var(--g-purple-text);
   }
 
   h4 {
-    @apply text-sm mt-4 text-gravitek-secondary;
+    @apply text-sm mt-4;
+    color: var(--g-ink-muted);
   }
 }
 
 .slidev-layout.section {
   h1 {
-    @apply text-5xl font-normal text-gravitek-primary mx-auto;
+    @apply text-5xl mx-auto;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--g-green-text);
   }
 
   h1 + p {
-    @apply -mt-2 mb-4 text-xl text-gravitek-secondary;
+    @apply -mt-2 mb-4 text-xl;
+    color: var(--g-ink-muted);
   }
 }

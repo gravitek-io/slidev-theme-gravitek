@@ -27,7 +27,22 @@ Add the following frontmatter to your `slides.md`. Start Slidev then it will pro
 theme: <b>@gravitek/slidev-theme-gravitek</b>
 ---</code></pre>
 
-Theme logos are served via jsDelivr CDN, so no additional setup is required.
+Logos ship with the theme and are bundled by Vite, so no additional setup is required.
+
+## Design system
+
+The theme follows the Gravitek design system:
+
+- **Colours**: brand green `#45BA6B` (primary), purple `#A259FF` (secondary), hoodie slate `#35454F` (brand dark). Every colour is a CSS variable in `styles/tokens.css` (`--g-*`).
+- **Fonts**: Geist and Geist Mono (Google Fonts).
+- **Light and dark**: light slides sit on white, dark slides on hoodie slate. Text colours switch to accessible variants (4.5:1 or more) in each mode.
+
+### Dark mode
+
+- Whole deck: set `colorSchema: dark` in the headmatter (or `light`, or leave the default `auto` to follow the viewer and the toggle).
+- One slide: add `class: g-dark` to its frontmatter. Use `class: g-light` for a light slide in a dark deck.
+
+The logo and the footer switch to their white versions automatically.
 
 Learn more about [how to use a theme](https://sli.dev/guide/theme-addon#use-theme).
 
@@ -47,11 +62,31 @@ This theme provides the following layouts:
 
 This theme provides the following components:
 
-- **InsightBox**: A box to highlight insights or important information.
+- **InsightBox**: A box to highlight insights or important information (`type`: `tip`, `info`, `warning`, `danger`).
+- **FlowDiagram**: An animated architecture diagram in the Gravitek style: dashed zones, nodes, edges and particles coloured by flow type, one scenario per click.
+- **GravitekLogo**: The logo, switching to its white version on dark slides (`variant`: `full` or `mark`).
+
+### FlowDiagram
+
+Describe the diagram as data (see `types/flow-diagram.ts`), placing zones and nodes by hand on a 1600 x 800 canvas, then step through the scenarios with clicks:
+
+```md
+---
+clicks: 3 # number of scenarios minus one
+---
+
+<script setup>
+import { enterpriseBrain } from './diagrams/enterprise-brain'
+</script>
+
+<FlowDiagram :data="enterpriseBrain" :step="$clicks" />
+```
+
+Without `step`, the scenarios play automatically (`interval`, default 6000 ms). Flow types and their colours: `pro` (green, human and pro data), `agent` (purple, agents and AI), `ingest` (cyan, ingestion jobs), `attention` (amber, personal or out-of-scope flows), `blocked` (coral, forbidden flows, drawn dashed with a cross). `diagrams/enterprise-brain.ts` is a complete example.
 
 ## Contributing
 
-- `npm install`
+- Node.js 22.12 or later, `pnpm install`
 - `npm run dev` to start theme preview of `example.md`
 - Edit the `example.md` and style to see the changes
 - `npm run export` to generate the preview PDF
