@@ -106,3 +106,9 @@ Publishing is manual (no CI release workflow):
 - Theme is published as `@gravitek/slidev-theme-gravitek` on npm
 - Node.js >=22.12.0 required (Slidev 53)
 - Users install via frontmatter: `theme: @gravitek/slidev-theme-gravitek`
+
+## Dependencies
+
+- `.npmrc` sets `minimum-release-age=20160`: pnpm only installs versions published at least two weeks ago.
+- Every audit finding comes through `@slidev/cli`, a dev dependency (the published theme only depends on `@slidev/types`). `pnpm.overrides` in `package.json` lifts what can be lifted within that rule.
+- Still open on 2026-12-04, to revisit once the fixes are two weeks old: `cross-spawn` 7.1.0, `terser` 5.51.3, `dompurify` 3.5.0. `glob` 13 / `minimatch` 11 need a major bump that `workbox-build` (Slidev's PWA plugin) does not accept yet.
