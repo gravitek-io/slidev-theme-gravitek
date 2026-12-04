@@ -94,11 +94,13 @@ When modifying the theme:
 
 ## Releasing
 
-Publishing is manual (no CI release workflow):
-1. Bump `version` in `package.json` (semver) on `main`
-2. Run `pnpm test`, then `npm pack --dry-run` (it compiles `lib/` through `prepack`) and check the tarball contents. The `files` field in `package.json` is a whitelist: a new top-level folder or file the theme needs must be added there, and local folders (`.claude/`, `.github/`, `.vscode/`) must never be published
-3. `npm login`, then `pnpm publish`
-4. Tag the release: `git tag vX.Y.Z` and push the tag
+Publishing is manual (no CI release workflow), once the release PR is merged:
+1. The version bump (`version` in `package.json`, semver) is part of the release PR; then `git switch main && git pull`
+2. `pnpm install --frozen-lockfile`, `pnpm test`, then `npm pack --dry-run` (it compiles `lib/` through `prepack`) and check the tarball contents. The `files` field in `package.json` is a whitelist: a new top-level folder or file the theme needs must be added there, and local folders (`.claude/`, `.github/`, `.vscode/`) must never be published
+3. Optional but recommended for a change in the engine or the packaging: install the tarball (`npm pack`) in a scratch deck and check a diagram slide, and an import of `lib/engine/index.js` from Node
+4. `npm whoami` (else `npm login`), then `pnpm publish`; check with `npm view @gravitek/slidev-theme-gravitek version`
+5. Annotated tag on the published commit: `git tag -a vX.Y.Z -m "vX.Y.Z"` and `git push origin vX.Y.Z`
+6. GitHub release from the tag: `gh release create vX.Y.Z --title "vX.Y.Z - <headline>" --notes-file <notes.md>`, notes structured like the previous ones (What's New by section, Installation)
 
 ## Important Notes
 
