@@ -8,9 +8,9 @@
  * The Slidev component FlowDiagram.vue is a thin wrapper around mountFlow().
  */
 export * from "./types.js";
-export { DIAGRAM_TOKENS, FLOW_TYPES, FONT_STACK, flowColor } from "./tokens.js";
+export { DIAGRAM_TOKENS, FLOW_TYPES, FOCAL_TONES, FONT_STACK, flowColor } from "./tokens.js";
 export { anchor, canvasSize, edgeGeometry, focalPath, nodeMap, nodeSize } from "./geometry.js";
 export { DiagramError, applyLayout, validateDiagram } from "./layout.js";
 export { flowCss, injectFlowStyles } from "./styles.js";
-export { renderSvg, scenarioState, type RenderMode, type RenderOptions, type ScenarioState } from "./svg.js";
+export { renderSvg, scenarioState, zoneStateClass, type RenderMode, type RenderOptions, type ScenarioState } from "./svg.js";
 export { mountFlow, seededRandom, type FlowController, type MountOptions } from "./live.js";

@@ -13,7 +13,7 @@
  */
 import { canvasSize, focalPath } from "./geometry.js";
 import { injectFlowStyles } from "./styles.js";
-import { renderSvg, nodeStateClass, scenarioState, type ScenarioState } from "./svg.js";
+import { renderSvg, nodeStateClass, scenarioState, zoneStateClass, type ScenarioState } from "./svg.js";
 import { FLOW_TYPES, flowColor } from "./tokens.js";
 import type { DiagramData, DiagramNode, FlowType } from "./types.js";
 
@@ -155,6 +155,19 @@ export function mountFlow(container: HTMLElement, initial: DiagramData, options:
     }
     for (const cross of svg.querySelectorAll<SVGGElement>("[data-cross]"))
       cross.classList.toggle("is-on", state.flows.has(cross.dataset.cross!));
+    for (const pill of svg.querySelectorAll<SVGGElement>("[data-edge-label]")) {
+      const flow = state.flows.get(pill.dataset.edgeLabel!);
+      pill.classList.toggle("is-on", !!flow);
+      const rect = pill.querySelector("rect");
+      if (rect) rect.style.stroke = flow ? `var(--g-flow-${flow.type}, ${flowColor(flow.type)})` : "";
+    }
+    for (const z of data.zones ?? []) {
+      const g = svg.querySelector<SVGGElement>(`[data-zone="${CSS.escape(z.id)}"]`);
+      if (!g) continue;
+      const cls = zoneStateClass(z, state.zones);
+      g.classList.toggle("is-on", cls === "is-on");
+      g.classList.toggle("is-dim", cls === "is-dim");
+    }
     for (const n of data.nodes) {
       const g = svg.querySelector<SVGGElement>(`[data-node="${CSS.escape(n.id)}"]`);
       if (!g) continue;

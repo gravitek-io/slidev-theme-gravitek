@@ -13,10 +13,17 @@
 export type FlowType = "pro" | "agent" | "ingest" | "attention" | "blocked";
 export type Side = "left" | "right" | "top" | "bottom";
 export type Point = { x: number; y: number };
+/** Flow types a focal shape can take its colour from */
+export type FocalTone = "pro" | "agent" | "ingest";
 
 export interface DiagramZone {
   id: string;
   label: string;
+  /**
+   * boundary: dashed outline, a trust boundary (default) · group: a solid,
+   * faint area that only gathers parts (a lane, a layer, a family)
+   */
+  kind?: "boundary" | "group";
   x: number;
   y: number;
   w: number;
@@ -35,13 +42,21 @@ export interface DiagramNode {
   h?: number;
   /**
    * box: rounded box (default) · person: a human figure · focal: the breathing
-   * central shape, one per diagram · brain: a box with a small orb (a store)
+   * central shape, at most one per diagram, only when the story revolves around
+   * one thing · brain: a box with a small orb (a knowledge store) · agent: a box
+   * marked with a spark (an AI agent that is not the subject) · store: a
+   * cylinder (database, bucket, state) · gate: a hexagon (a control point:
+   * policies, approval, firewall) · stack: three stacked cards (many instances)
    */
-  kind?: "box" | "person" | "focal" | "brain";
+  kind?: "box" | "person" | "focal" | "brain" | "agent" | "store" | "gate" | "stack";
   /** Small coloured chips in the box, one per flow type (e.g. a group of agents) */
   chips?: FlowType[];
   /** Radius of a focal node */
   r?: number;
+  /** Colour of a focal node, a flow type; "pro" (green) by default */
+  tone?: FocalTone;
+  /** Step number shown in a badge on the node's top-left corner (a sequence) */
+  step?: number;
 }
 
 export interface DiagramEdge {
@@ -55,6 +70,8 @@ export interface DiagramEdge {
   bend?: number;
   /** Hidden unless a scenario uses it, drawn dashed in the blocked colour with a cross at its end */
   blocked?: boolean;
+  /** Short name of what the edge is (a protocol, a step), shown in a pill at its middle */
+  label?: string;
 }
 
 export interface ScenarioFlow {
@@ -70,6 +87,8 @@ export interface DiagramScenario {
   flows: ScenarioFlow[];
   /** Nodes highlighted in this scenario; the others are dimmed */
   lit?: string[];
+  /** Zones highlighted in this scenario (e.g. one lane of several); the other zones are dimmed */
+  zones?: string[];
 }
 
 export interface DiagramData {
@@ -110,6 +129,8 @@ export interface EdgeRouting {
   bend?: number;
   /** End point, for an edge that stops at a boundary instead of a node */
   to?: Point;
+  /** Overrides the edge label in this layout; an empty string hides it */
+  label?: string;
 }
 
 /**

@@ -8,6 +8,17 @@ export const DEFAULT_WIDTH = 1600;
 export const DEFAULT_HEIGHT = 800;
 const FOCAL_RADIUS = 110;
 
+/** Default [width, height] of the node kinds drawn in a box-like shape */
+const DEFAULT_SIZE: Record<string, [number, number]> = {
+  box: [200, 80],
+  agent: [200, 80],
+  gate: [200, 80],
+  brain: [200, 120],
+  store: [160, 100],
+  // Three stacked cards: the front card is 16 units smaller each way
+  stack: [200, 96],
+};
+
 export const canvasSize = (data: DiagramData) => ({
   w: data.width ?? DEFAULT_WIDTH,
   h: data.height ?? DEFAULT_HEIGHT,
@@ -20,7 +31,8 @@ export function nodeSize(n: DiagramNode): { w: number; h: number } {
     return { w: r * 2, h: r * 2 };
   }
   if (n.kind === "person") return { w: n.w ?? 90, h: n.h ?? 120 };
-  return { w: n.w ?? 200, h: n.h ?? (n.kind === "brain" ? 120 : 80) };
+  const [w, h] = DEFAULT_SIZE[n.kind ?? "box"] ?? DEFAULT_SIZE.box;
+  return { w: n.w ?? w, h: n.h ?? h };
 }
 
 export const focalRadius = (n: DiagramNode): number => n.r ?? FOCAL_RADIUS;
@@ -58,6 +70,8 @@ export interface EdgeGeometry {
   d: string;
   start: Point;
   end: Point;
+  /** Point halfway along the curve, where an edge label sits */
+  mid: Point;
 }
 
 /**
@@ -66,7 +80,7 @@ export interface EdgeGeometry {
  */
 export function edgeGeometry(e: DiagramEdge, nodes: Map<string, DiagramNode>): EdgeGeometry {
   const a = nodes.get(e.from);
-  if (!a) return { d: "", start: { x: 0, y: 0 }, end: { x: 0, y: 0 } };
+  if (!a) return { d: "", start: { x: 0, y: 0 }, end: { x: 0, y: 0 }, mid: { x: 0, y: 0 } };
   const bNode = typeof e.to === "string" ? nodes.get(e.to) : undefined;
   const bPt: Point = typeof e.to === "string" ? { x: bNode?.x ?? 0, y: bNode?.y ?? 0 } : e.to;
   const s = anchor(a, e.fromSide, bPt);
@@ -75,12 +89,13 @@ export function edgeGeometry(e: DiagramEdge, nodes: Map<string, DiagramNode>): E
     : { p: bPt, n: normalize({ x: s.p.x - bPt.x, y: s.p.y - bPt.y }) };
   const dist = Math.hypot(t.p.x - s.p.x, t.p.y - s.p.y);
   const k = Math.min(220, Math.max(30, dist * 0.35)) * (e.bend ?? 1);
+  const c1 = { x: s.p.x + s.n.x * k, y: s.p.y + s.n.y * k };
+  const c2 = { x: t.p.x + t.n.x * k, y: t.p.y + t.n.y * k };
   const f = (v: number) => v.toFixed(1);
-  const d =
-    `M${f(s.p.x)},${f(s.p.y)} ` +
-    `C${f(s.p.x + s.n.x * k)},${f(s.p.y + s.n.y * k)} ` +
-    `${f(t.p.x + t.n.x * k)},${f(t.p.y + t.n.y * k)} ${f(t.p.x)},${f(t.p.y)}`;
-  return { d, start: s.p, end: t.p };
+  const d = `M${f(s.p.x)},${f(s.p.y)} C${f(c1.x)},${f(c1.y)} ${f(c2.x)},${f(c2.y)} ${f(t.p.x)},${f(t.p.y)}`;
+  // A cubic Bezier at t = 0.5: (P0 + 3 C1 + 3 C2 + P3) / 8
+  const mid = { x: (s.p.x + 3 * c1.x + 3 * c2.x + t.p.x) / 8, y: (s.p.y + 3 * c1.y + 3 * c2.y + t.p.y) / 8 };
+  return { d, start: s.p, end: t.p, mid };
 }
 
 export const nodeMap = (data: Pick<DiagramData, "nodes">): Map<string, DiagramNode> =>
