@@ -7,7 +7,7 @@
  * SVG, which cannot rely on external CSS. A unit test checks that every value
  * here matches tokens.css.
  */
-import type { FlowType } from "./types.js";
+import type { FocalTone, FlowType } from "./types.js";
 
 export const FLOW_TYPES: readonly FlowType[] = ["pro", "agent", "ingest", "attention", "blocked"];
 
@@ -40,3 +40,13 @@ export const CAPTION_FALLBACK = {
 export const FONT_STACK = `Geist, "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 export const flowColor = (t: FlowType): string => DIAGRAM_TOKENS[`flow-${t}`];
+
+/**
+ * Fills of the focal shape, one per tone: the radial gradient's light, middle
+ * and dark stops, then the outline. The middle stop is the tone's flow colour.
+ */
+export const FOCAL_TONES: Record<FocalTone, { light: string; mid: string; dark: string; edge: string }> = {
+  pro: { light: "#9fe3b4", mid: DIAGRAM_TOKENS["flow-pro"], dark: "#1f5a35", edge: "#b8ecc8" },
+  agent: { light: "#e2d1ff", mid: DIAGRAM_TOKENS["flow-agent"], dark: "#4b2a80", edge: "#d9c4ff" },
+  ingest: { light: "#b4ecf5", mid: DIAGRAM_TOKENS["flow-ingest"], dark: "#1c5a66", edge: "#bfeef6" },
+};

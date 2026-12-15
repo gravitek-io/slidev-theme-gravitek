@@ -44,6 +44,8 @@ This project uses `pnpm` (indicated by `pnpm-lock.yaml`), though npm commands wo
 
 **Engine** (`/engine/`, framework-free, no Vue or Slidev import)
 - `types.ts`: data model (`DiagramData`) and per-format layouts (`DiagramLayout`, `DiagramSource`). `types/flow-diagram.ts` re-exports it for existing decks
+  - Node kinds: `box` (default), `person`, `brain` (knowledge store), `agent` (an AI agent, spark in the agent colour), `store` (cylinder: database, bucket, state), `gate` (hexagon: policies, approval, firewall), `stack` (three cards: many instances), and `focal`, the breathing shape, at most one and only when the story revolves around one thing (`tone`: `pro`, `agent` or `ingest`)
+  - Node `step` (a numbered badge), edge `label` (a short pill at the middle of the edge), zone `kind: "group"` (a solid lane instead of a dashed trust boundary), scenario `zones` (lit zones, the others dim)
 - `geometry.ts`: pure geometry (node sizes, anchors, Bezier edges, focal outline)
 - `layout.ts`: `applyLayout` (one manual layout per format) and `validateDiagram` (reference checks)
 - `svg.ts`: `renderSvg`, the SVG markup as a string; `static` mode is a standalone file (inlined styles, arrows instead of particles), `live` mode is what `mountFlow` mounts. Text is escaped and numbers coerced: diagram data never injects markup

@@ -7,7 +7,7 @@
  * renderable DiagramData. validateDiagram() reports broken references before
  * anything is rendered.
  */
-import { FLOW_TYPES } from "./tokens.js";
+import { FLOW_TYPES, FOCAL_TONES } from "./tokens.js";
 import type { DiagramData, DiagramLayout, DiagramNode, DiagramSource, DiagramZone } from "./types.js";
 
 export class DiagramError extends Error {
@@ -70,7 +70,8 @@ export function applyLayout(source: DiagramSource, layout?: DiagramLayout): Diag
 
 /**
  * Checks the references of a diagram: unique ids, edges between known nodes,
- * scenarios on known edges and nodes, known flow types, at most one focal node.
+ * scenarios on known edges, nodes and zones, known flow types and focal tones,
+ * at most one focal node.
  * Returns the list of problems (empty when the diagram is valid).
  */
 export function validateDiagram(data: DiagramData | DiagramSource): string[] {
@@ -84,13 +85,15 @@ export function validateDiagram(data: DiagramData | DiagramSource): string[] {
     return seen;
   };
   const nodes = dup("node", data.nodes.map((n) => n.id));
-  dup("zone", (data.zones ?? []).map((z) => z.id));
+  const zones = dup("zone", (data.zones ?? []).map((z) => z.id));
   const edges = dup("edge", data.edges.map((e) => e.id));
   const types = new Set<string>(FLOW_TYPES);
 
   if (data.nodes.filter((n) => n.kind === "focal").length > 1) problems.push("more than one focal node");
-  for (const n of data.nodes)
+  for (const n of data.nodes) {
     for (const c of n.chips ?? []) if (!types.has(c)) problems.push(`node "${n.id}" has an unknown chip type "${c}"`);
+    if (n.tone !== undefined && !Object.hasOwn(FOCAL_TONES, n.tone)) problems.push(`node "${n.id}" has an unknown tone "${n.tone}"`);
+  }
 
   for (const e of data.edges) {
     if (!nodes.has(e.from)) problems.push(`edge "${e.id}" starts from unknown node "${e.from}"`);
@@ -105,6 +108,7 @@ export function validateDiagram(data: DiagramData | DiagramSource): string[] {
       if (!types.has(f.type)) problems.push(`${where} uses unknown flow type "${f.type}"`);
     }
     for (const id of s.lit ?? []) if (!nodes.has(id)) problems.push(`${where} lights unknown node "${id}"`);
+    for (const id of s.zones ?? []) if (!zones.has(id)) problems.push(`${where} lights unknown zone "${id}"`);
   });
   return problems;
 }
